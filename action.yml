@@ -1,0 +1,62 @@
+name: pq-site-check
+description: Check TLS, SSH and JWKS endpoints for post-quantum readiness (read-only) and write a report and a CycloneDX CBOM.
+author: Everleaf
+branding:
+  icon: shield
+  color: green
+inputs:
+  targets:
+    description: Space- or newline-separated targets (example.com, example.com:8443, ssh://example.com, jwks+https://...).
+    required: false
+    default: ""
+  hosts-file:
+    description: Path to a file with one target per line.
+    required: false
+    default: ""
+  fail-on:
+    description: Fail the step when the overall verdict is at least this level (none, warn, fail).
+    required: false
+    default: warn
+  output-dir:
+    description: Where to write report.json, report.html and cbom.json.
+    required: false
+    default: pq-site-check
+  timeout:
+    description: Timeout per connection.
+    required: false
+    default: 10s
+outputs:
+  verdict:
+    description: Overall verdict (good, info, warn or fail).
+    value: ${{ steps.run.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+    - id: run
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+        HOSTS_FILE: ${{ inputs.hosts-file }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        OUT: ${{ inputs.output-dir }}
+        TIMEOUT: ${{ inputs.timeout }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$OUT"
+        bin="$RUNNER_TEMP/pq-site-check"
+        (cd "$GITHUB_ACTION_PATH" && go build -trimpath -o "$bin" ./cmd/pq-site-check)
+        args=(-timeout "$TIMEOUT" -json "$OUT/report.json" -html "$OUT/report.html" -cbom "$OUT/cbom.json" -fail-on "$FAIL_ON")
+        if [ -n "$HOSTS_FILE" ]; then args+=(-hosts "$HOSTS_FILE"); fi
+        set +e
+        # targets are split on whitespace on purpose; each one is validated by the tool
+        # shellcheck disable=SC2086
+        "$bin" "${args[@]}" $TARGETS | tee "$OUT/report.txt"
+        code=${PIPESTATUS[0]}
+        set -e
+        echo "verdict=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["verdict"])' "$OUT/report.json")" >> "$GITHUB_OUTPUT"
+        { echo '```'; cat "$OUT/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"

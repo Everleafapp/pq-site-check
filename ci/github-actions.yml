@@ -1,0 +1,39 @@
+# CI for this repository. Kept in ci/ for now; copy to .github/workflows/ to enable it.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build -trimpath ./cmd/pq-site-check
+  matrix:
+    # Real server binaries: OpenSSL 3.5+ s_server and OpenSSH sshd on 127.0.0.1 (see matrix/local.sh).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          sudo apt-get update && sudo apt-get install -y openssh-server
+          sudo mkdir -p /run/sshd
+          openssl version
+      - name: matrix (skipped when the runner's OpenSSL is older than 3.5)
+        run: |
+          if openssl list -kem-algorithms 2>/dev/null | grep -qi mlkem; then
+            sh matrix/local.sh
+          else
+            echo "OpenSSL on this runner has no ML-KEM; the in-process matrix in go test still ran."
+          fi
