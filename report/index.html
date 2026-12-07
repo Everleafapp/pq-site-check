@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>pq-site-check report</title>
+<style>
+  :root { --bg: #fbfbf9; --fg: #1d2420; --muted: #5d6862; --line: #dfe3df; --good: #1f7a45; --info: #3a5f8f; --warn: #9a6200; --fail: #a3262a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121614; --fg: #e6ebe7; --muted: #9aa59f; --line: #2a312d; --good: #5cc98a; --info: #8db3e6; --warn: #e3ac4a; --fail: #ef7b7f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  section { border-top: 1px solid var(--line); padding: 18px 0; }
+  h2 { font-size: 16px; margin: 0 0 6px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  h2 code { font-weight: 600; }
+  .lvl { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .good { color: var(--good); } .info { color: var(--info); } .warn { color: var(--warn); } .fail { color: var(--fail); }
+  .facts { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .finding { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--line); }
+  .finding.good { border-color: var(--good); } .finding.info { border-color: var(--info); }
+  .finding.warn { border-color: var(--warn); } .finding.fail { border-color: var(--fail); }
+  .finding p { margin: 2px 0; color: var(--fg); }
+  .finding ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #pick { padding: 24px; border: 1px dashed var(--line); border-radius: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Post-quantum readiness report</h1>
+  <div class="meta" id="meta">pq-site-check</div>
+  <div id="pick" class="hidden">
+    <p>Open a JSON report written by <code>pq-site-check -json report.json</code>. The file is read in this page only; nothing is uploaded.</p>
+    <input type="file" id="file" accept="application/json,.json">
+  </div>
+  <div id="out"></div>
+</main>
+<script type="application/json" id="data">/*REPORT*/</script>
+<script>
+(function () {
+  "use strict";
+  var out = document.getElementById("out");
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function finding(f) {
+    var d = el("div", "finding " + f.level);
+    var t = el("p");
+    t.appendChild(el("span", "lvl " + f.level, f.level + " "));
+    t.appendChild(el("strong", "", f.title));
+    d.appendChild(t);
+    d.appendChild(el("p", "", f.plain));
+    if (f.fix && f.fix.length) {
+      var ul = el("ul");
+      f.fix.forEach(function (s) { ul.appendChild(el("li", "", s)); });
+      d.appendChild(ul);
+    }
+    return d;
+  }
+  function target(kind, name, verdict, facts, findings) {
+    var s = el("section");
+    var h = el("h2");
+    h.appendChild(el("code", "", name));
+    h.appendChild(el("span", "", kind));
+    h.appendChild(el("span", "lvl " + verdict, verdict));
+    s.appendChild(h);
+    if (facts) s.appendChild(el("p", "facts", facts));
+    (findings || []).forEach(function (f) { s.appendChild(finding(f)); });
+    out.appendChild(s);
+  }
+  function render(r) {
+    out.textContent = "";
+    document.getElementById("pick").classList.add("hidden");
+    var meta = document.getElementById("meta");
+    meta.textContent = "";
+    meta.appendChild(document.createTextNode("Overall "));
+    meta.appendChild(el("span", "lvl " + r.verdict, r.verdict));
+    meta.appendChild(document.createTextNode(" · " + r.tool + " " + r.version + " · " + r.checkedAt));
+    (r.tls || []).forEach(function (t) {
+      var facts = t.reachable ? [t.version, t.cipherSuite, "key exchange " + (t.negotiatedGroup || "-"),
+        "accepted alone: " + (t.groups || []).filter(function (g) { return g.accepted; }).map(function (g) { return g.name; }).join(", ")].join(" · ") : "";
+      target("TLS", t.target, t.verdict, facts, t.findings);
+    });
+    (r.ssh || []).forEach(function (s) {
+      target("SSH", s.target, s.verdict, s.reachable ? s.banner + " · " + (s.kex || []).join(", ") : "", s.findings);
+    });
+    (r.jwks || []).forEach(function (j) { target("JWKS", j.url, j.verdict, "", j.findings); });
+  }
+  var raw = document.getElementById("data").textContent.trim();
+  var data = null;
+  try { data = JSON.parse(raw); } catch (e) { data = null; }
+  if (data) { render(data); return; }
+  document.getElementById("pick").classList.remove("hidden");
+  document.getElementById("file").addEventListener("change", function (ev) {
+    var f = ev.target.files[0];
+    if (!f) return;
+    f.text().then(function (txt) {
+      try { render(JSON.parse(txt)); } catch (e) { out.textContent = "That file is not a pq-site-check JSON report."; }
+    });
+  });
+})();
+</script>
+</body>
+</html>
