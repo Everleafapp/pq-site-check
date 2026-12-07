@@ -1,0 +1,477 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:1bbd5a4e-4ff5-4be6-8211-cb1ef351983a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T22:26:54Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pq-site-check",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "hybrid"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-sha256",
+      "name": "ECDSA-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "name": "ECDSA P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/curvep256",
+      "name": "CurveP256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/mlkem768x25519-sha256",
+      "name": "mlkem768x25519-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "hybrid"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sntrup761x25519-sha512",
+      "name": "sntrup761x25519-sha512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "hybrid"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sntrup761x25519-sha512@openssh.com",
+      "name": "sntrup761x25519-sha512@openssh.com",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "hybrid"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/curve25519-sha256",
+      "name": "curve25519-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/curve25519-sha256@libssh.org",
+      "name": "curve25519-sha256@libssh.org",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh-sha2-nistp256",
+      "name": "ecdh-sha2-nistp256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh-sha2-nistp384",
+      "name": "ecdh-sha2-nistp384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdh-sha2-nistp521",
+      "name": "ecdh-sha2-nistp521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ssh-ed25519",
+      "name": "ssh-ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:18443",
+      "name": "CN=127.0.0.1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=127.0.0.1",
+          "issuerName": "CN=127.0.0.1",
+          "notValidBefore": "2026-12-07T22:26:52Z",
+          "notValidAfter": "2026-12-08T22:26:52Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-sha256",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:18444",
+      "name": "CN=127.0.0.1",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=127.0.0.1",
+          "issuerName": "CN=127.0.0.1",
+          "notValidBefore": "2026-12-07T22:26:52Z",
+          "notValidAfter": "2026-12-08T22:26:52Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-sha256",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls/127.0.0.1:18443",
+      "name": "TLS 127.0.0.1:18443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "algorithms": [
+                "crypto/algorithm/x25519mlkem768"
+              ]
+            }
+          ],
+          "cryptoRefArray": [
+            "crypto/algorithm/x25519mlkem768",
+            "crypto/algorithm/x25519",
+            "crypto/algorithm/ecdsa-sha256",
+            "crypto/algorithm/ecdsa-p-256"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:verdict",
+          "value": "warn"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls/127.0.0.1:18444",
+      "name": "TLS 127.0.0.1:18444",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "algorithms": [
+                "crypto/algorithm/x25519"
+              ]
+            }
+          ],
+          "cryptoRefArray": [
+            "crypto/algorithm/x25519",
+            "crypto/algorithm/curvep256",
+            "crypto/algorithm/ecdsa-sha256",
+            "crypto/algorithm/ecdsa-p-256"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:verdict",
+          "value": "warn"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/ssh/127.0.0.1:18422",
+      "name": "SSH 127.0.0.1:18422",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "cryptoRefArray": [
+            "crypto/algorithm/mlkem768x25519-sha256",
+            "crypto/algorithm/sntrup761x25519-sha512",
+            "crypto/algorithm/sntrup761x25519-sha512@openssh.com",
+            "crypto/algorithm/curve25519-sha256",
+            "crypto/algorithm/curve25519-sha256@libssh.org",
+            "crypto/algorithm/ecdh-sha2-nistp256",
+            "crypto/algorithm/ecdh-sha2-nistp384",
+            "crypto/algorithm/ecdh-sha2-nistp521",
+            "crypto/algorithm/ssh-ed25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:verdict",
+          "value": "info"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/ssh/127.0.0.1:18423",
+      "name": "SSH 127.0.0.1:18423",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "cryptoRefArray": [
+            "crypto/algorithm/curve25519-sha256",
+            "crypto/algorithm/ssh-ed25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:verdict",
+          "value": "warn"
+        }
+      ]
+    }
+  ]
+}

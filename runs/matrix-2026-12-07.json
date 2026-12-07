@@ -1,0 +1,287 @@
+{
+  "tool": "pq-site-check",
+  "version": "0.1.0",
+  "checkedAt": "2026-12-07T22:26:54.634115Z",
+  "tls": [
+    {
+      "target": "127.0.0.1:18443",
+      "serverName": "127.0.0.1",
+      "reachable": true,
+      "version": "TLS 1.3",
+      "cipherSuite": "TLS_AES_128_GCM_SHA256",
+      "negotiatedGroup": "X25519MLKEM768",
+      "negotiatedQuantum": "hybrid",
+      "groups": [
+        {
+          "name": "X25519MLKEM768",
+          "id": 4588,
+          "quantum": "hybrid",
+          "accepted": true
+        },
+        {
+          "name": "SecP256r1MLKEM768",
+          "id": 4587,
+          "quantum": "hybrid",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "SecP384r1MLKEM1024",
+          "id": 4589,
+          "quantum": "hybrid",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "MLKEM1024",
+          "id": 514,
+          "quantum": "post-quantum",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "X25519",
+          "id": 29,
+          "quantum": "classical",
+          "accepted": true
+        },
+        {
+          "name": "CurveP256",
+          "id": 23,
+          "quantum": "classical",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        }
+      ],
+      "certificateVerified": false,
+      "verifyError": "x509: certificate signed by unknown authority",
+      "chain": [
+        {
+          "subject": "CN=127.0.0.1",
+          "issuer": "CN=127.0.0.1",
+          "keyAlgorithm": "ECDSA P-256",
+          "keySize": 256,
+          "signatureAlgorithm": "ECDSA-SHA256",
+          "notBefore": "2026-12-07T22:26:52Z",
+          "notAfter": "2026-12-08T22:26:52Z",
+          "quantum": "classical"
+        }
+      ],
+      "findings": [
+        {
+          "level": "good",
+          "code": "tls.hybrid",
+          "title": "Hybrid post-quantum key exchange is available",
+          "plain": "The server accepts X25519MLKEM768. A client that offers one of these gets a key exchange that stays safe while either the classical or the post-quantum half holds."
+        },
+        {
+          "level": "info",
+          "code": "cert.classical",
+          "title": "Certificate uses a classical signature",
+          "plain": "The certificate key is ECDSA P-256 and it is signed with ECDSA-SHA256. A forged certificate only helps an attacker who has a quantum computer at the moment of the connection, so this is less urgent than key exchange, which protects recorded traffic.",
+          "fix": [
+            "Fix key exchange first. Plan to move to a post-quantum certificate when your certificate authority and your users' clients support one."
+          ]
+        },
+        {
+          "level": "warn",
+          "code": "cert.untrusted",
+          "title": "Certificate did not verify",
+          "plain": "The chain did not verify against the trusted roots: x509: certificate signed by unknown authority. The rest of this report still describes what the server offered.",
+          "fix": [
+            "Serve a certificate from a trusted authority for this name, with the full intermediate chain."
+          ]
+        }
+      ],
+      "verdict": "warn",
+      "checkedAt": "2026-12-07T22:26:54.634279Z"
+    },
+    {
+      "target": "127.0.0.1:18444",
+      "serverName": "127.0.0.1",
+      "reachable": true,
+      "version": "TLS 1.3",
+      "cipherSuite": "TLS_AES_128_GCM_SHA256",
+      "negotiatedGroup": "X25519",
+      "negotiatedQuantum": "classical",
+      "groups": [
+        {
+          "name": "X25519MLKEM768",
+          "id": 4588,
+          "quantum": "hybrid",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "SecP256r1MLKEM768",
+          "id": 4587,
+          "quantum": "hybrid",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "SecP384r1MLKEM1024",
+          "id": 4589,
+          "quantum": "hybrid",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "MLKEM1024",
+          "id": 514,
+          "quantum": "post-quantum",
+          "accepted": false,
+          "error": "remote error: tls: handshake failure"
+        },
+        {
+          "name": "X25519",
+          "id": 29,
+          "quantum": "classical",
+          "accepted": true
+        },
+        {
+          "name": "CurveP256",
+          "id": 23,
+          "quantum": "classical",
+          "accepted": true
+        }
+      ],
+      "certificateVerified": false,
+      "verifyError": "x509: certificate signed by unknown authority",
+      "chain": [
+        {
+          "subject": "CN=127.0.0.1",
+          "issuer": "CN=127.0.0.1",
+          "keyAlgorithm": "ECDSA P-256",
+          "keySize": 256,
+          "signatureAlgorithm": "ECDSA-SHA256",
+          "notBefore": "2026-12-07T22:26:52Z",
+          "notAfter": "2026-12-08T22:26:52Z",
+          "quantum": "classical"
+        }
+      ],
+      "findings": [
+        {
+          "level": "warn",
+          "code": "tls.no-hybrid",
+          "title": "Key exchange is classical only",
+          "plain": "The server accepted none of the hybrid post-quantum groups (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024). Someone who records this traffic today could decrypt it once a large quantum computer exists (\"harvest now, decrypt later\").",
+          "fix": [
+            "OpenSSL 3.5 or later offers X25519MLKEM768 by default; upgrade the TLS library your server links against.",
+            "nginx with OpenSSL 3.5+: ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
+            "Go 1.24 or later servers enable X25519MLKEM768 by default unless CurvePreferences is set; if it is, add tls.X25519MLKEM768.",
+            "Behind a CDN or load balancer, the TLS settings that matter are the ones at the edge; check its documentation for hybrid key exchange."
+          ]
+        },
+        {
+          "level": "info",
+          "code": "cert.classical",
+          "title": "Certificate uses a classical signature",
+          "plain": "The certificate key is ECDSA P-256 and it is signed with ECDSA-SHA256. A forged certificate only helps an attacker who has a quantum computer at the moment of the connection, so this is less urgent than key exchange, which protects recorded traffic.",
+          "fix": [
+            "Fix key exchange first. Plan to move to a post-quantum certificate when your certificate authority and your users' clients support one."
+          ]
+        },
+        {
+          "level": "warn",
+          "code": "cert.untrusted",
+          "title": "Certificate did not verify",
+          "plain": "The chain did not verify against the trusted roots: x509: certificate signed by unknown authority. The rest of this report still describes what the server offered.",
+          "fix": [
+            "Serve a certificate from a trusted authority for this name, with the full intermediate chain."
+          ]
+        }
+      ],
+      "verdict": "warn",
+      "checkedAt": "2026-12-07T22:26:54.634208Z"
+    }
+  ],
+  "ssh": [
+    {
+      "target": "127.0.0.1:18422",
+      "reachable": true,
+      "banner": "SSH-2.0-OpenSSH_10.2",
+      "kex": [
+        "mlkem768x25519-sha256",
+        "sntrup761x25519-sha512",
+        "sntrup761x25519-sha512@openssh.com",
+        "curve25519-sha256",
+        "curve25519-sha256@libssh.org",
+        "ecdh-sha2-nistp256",
+        "ecdh-sha2-nistp384",
+        "ecdh-sha2-nistp521",
+        "ext-info-s",
+        "kex-strict-s-v00@openssh.com"
+      ],
+      "hostKeys": [
+        "ssh-ed25519"
+      ],
+      "ciphers": [
+        "chacha20-poly1305@openssh.com",
+        "aes128-gcm@openssh.com",
+        "aes256-gcm@openssh.com",
+        "aes128-ctr",
+        "aes192-ctr",
+        "aes256-ctr"
+      ],
+      "findings": [
+        {
+          "level": "good",
+          "code": "ssh.mlkem",
+          "title": "SSH offers ML-KEM hybrid key exchange",
+          "plain": "The server offers mlkem768x25519-sha256. OpenSSH 10.0 and later clients prefer it by default (https://www.openssh.com/releasenotes.html), and a session using it stays safe while either X25519 or ML-KEM holds."
+        },
+        {
+          "level": "info",
+          "code": "ssh.classical-hostkey",
+          "title": "Host keys are classical",
+          "plain": "Host key types offered: ssh-ed25519. Faking a host key needs a quantum computer during the connection, so this is less urgent than key exchange."
+        }
+      ],
+      "verdict": "info",
+      "checkedAt": "2026-12-07T22:26:54.634191Z"
+    },
+    {
+      "target": "127.0.0.1:18423",
+      "reachable": true,
+      "banner": "SSH-2.0-OpenSSH_10.2",
+      "kex": [
+        "curve25519-sha256",
+        "ext-info-s",
+        "kex-strict-s-v00@openssh.com"
+      ],
+      "hostKeys": [
+        "ssh-ed25519"
+      ],
+      "ciphers": [
+        "chacha20-poly1305@openssh.com",
+        "aes128-gcm@openssh.com",
+        "aes256-gcm@openssh.com",
+        "aes128-ctr",
+        "aes192-ctr",
+        "aes256-ctr"
+      ],
+      "findings": [
+        {
+          "level": "warn",
+          "code": "ssh.no-hybrid",
+          "title": "SSH key exchange is classical only",
+          "plain": "The server offers no post-quantum hybrid key exchange. Someone who records SSH sessions today could decrypt them once a large quantum computer exists.",
+          "fix": [
+            "Upgrade OpenSSH: 9.0 made the sntrup761x25519 hybrid the default and 9.9 added mlkem768x25519-sha256 (release notes: https://www.openssh.com/releasenotes.html).",
+            "If KexAlgorithms is set in sshd_config, add mlkem768x25519-sha256 and sntrup761x25519-sha512@openssh.com in front of the classical methods."
+          ]
+        },
+        {
+          "level": "info",
+          "code": "ssh.classical-hostkey",
+          "title": "Host keys are classical",
+          "plain": "Host key types offered: ssh-ed25519. Faking a host key needs a quantum computer during the connection, so this is less urgent than key exchange."
+        }
+      ],
+      "verdict": "warn",
+      "checkedAt": "2026-12-07T22:26:54.634161Z"
+    }
+  ],
+  "verdict": "warn"
+}
