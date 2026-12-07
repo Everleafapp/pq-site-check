@@ -1,0 +1,4 @@
+/pq-site-check
+/dist/
+# live checks of third-party sites stay on the machine that ran them
+/runs/live/
