@@ -1,0 +1,28 @@
+# Public crypto-infrastructure endpoints: RPC gateways, explorers and wallet back ends.
+# An optional input list for pq-site-check (-hosts presets/crypto-infra.txt). It is a list of places to look,
+# not a list of results: this repository publishes no results about named companies.
+#
+# Ethereum and EVM RPC
+ethereum-rpc.publicnode.com
+cloudflare-eth.com
+mainnet.base.org
+arb1.arbitrum.io
+mainnet.optimism.io
+polygon-rpc.com
+bsc-dataseed.bnbchain.org
+api.avax.network
+# Solana
+api.mainnet-beta.solana.com
+# Starknet
+starknet-mainnet.public.blastapi.io
+# Bitcoin explorers and APIs
+mempool.space
+blockstream.info
+# Explorers
+etherscan.io
+basescan.org
+solscan.io
+starkscan.co
+# Wallet connection and price APIs
+relay.walletconnect.com
+api.coingecko.com
