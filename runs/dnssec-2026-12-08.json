@@ -1,0 +1,178 @@
+{
+  "tool": "pq-site-check",
+  "version": "0.2.0",
+  "checkedAt": "2026-12-08T01:37:18.411748Z",
+  "dnssec": [
+    {
+      "target": "example.com",
+      "zone": "example.com.",
+      "resolver": "9.9.9.9:53",
+      "reachable": true,
+      "keys": [
+        {
+          "keyTag": 2371,
+          "flags": 257,
+          "role": "KSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        },
+        {
+          "keyTag": 34505,
+          "flags": 256,
+          "role": "ZSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        },
+        {
+          "keyTag": 9776,
+          "flags": 256,
+          "role": "ZSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        },
+        {
+          "keyTag": 36315,
+          "flags": 256,
+          "role": "ZSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        }
+      ],
+      "ds": [
+        {
+          "keyTag": 2371,
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          },
+          "digestType": 2,
+          "matches": true
+        }
+      ],
+      "signedWith": [
+        {
+          "number": 13,
+          "mnemonic": "ECDSAP256SHA256",
+          "quantum": "classical",
+          "signing": "RECOMMENDED"
+        }
+      ],
+      "signed": true,
+      "validated": true,
+      "bogus": false,
+      "findings": [
+        {
+          "level": "info",
+          "code": "dnssec.classical",
+          "title": "DNSSEC signed with a classical algorithm",
+          "plain": "example.com is signed with ECDSAP256SHA256 (13). The resolver validated the answer. A large enough quantum computer could forge these signatures while the key is in use. Signatures protect answers as they arrive, so recorded DNS traffic is not at risk later. Every DNSSEC algorithm defined in an RFC is classical. IANA's registry (updated 2026-12-03) also lists two post-quantum ones, 18 (ML-DSA-44) and 19 (MTL-ML-DSA-44), assigned from Internet-Drafts. A validator that does not know a zone's algorithm treats the zone as unsigned.",
+          "fix": [
+            "Keep signing: it stops forgery today, and a signed zone can roll to a new algorithm without going unsigned.",
+            "Prefer 13 (ECDSAP256SHA256) or 15 (ED25519); small signatures leave room in responses for larger post-quantum ones later.",
+            "Find out whether your DNS host can do an algorithm rollover; that is how a zone would move to a post-quantum algorithm."
+          ]
+        }
+      ],
+      "verdict": "info",
+      "checkedAt": "2026-12-08T01:37:18.411791Z"
+    },
+    {
+      "target": "dnssec-failed.org",
+      "zone": "dnssec-failed.org.",
+      "resolver": "9.9.9.9:53",
+      "reachable": true,
+      "keys": [
+        {
+          "keyTag": 50719,
+          "flags": 257,
+          "role": "KSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        },
+        {
+          "keyTag": 32784,
+          "flags": 256,
+          "role": "ZSK",
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          }
+        }
+      ],
+      "ds": [
+        {
+          "keyTag": 42069,
+          "algorithm": {
+            "number": 13,
+            "mnemonic": "ECDSAP256SHA256",
+            "quantum": "classical",
+            "signing": "RECOMMENDED"
+          },
+          "digestType": 2,
+          "matches": false
+        }
+      ],
+      "signedWith": [
+        {
+          "number": 13,
+          "mnemonic": "ECDSAP256SHA256",
+          "quantum": "classical",
+          "signing": "RECOMMENDED"
+        }
+      ],
+      "signed": false,
+      "validated": false,
+      "bogus": true,
+      "findings": [
+        {
+          "level": "fail",
+          "code": "dnssec.bogus",
+          "title": "DNSSEC validation fails",
+          "plain": "The resolver refused dnssec-failed.org's keys (SERVFAIL) but answered with checking disabled: the zone's signatures or its DS record are broken. Every validating resolver will refuse names in it.",
+          "fix": [
+            "Check the zone with a DNSSEC debugger and fix the expired signatures or the DS record at the registrar that does not match a key.",
+            "If you cannot fix it quickly, remove the DS record at the registrar first, then the keys."
+          ]
+        },
+        {
+          "level": "info",
+          "code": "dnssec.classical",
+          "title": "DNSSEC signed with a classical algorithm",
+          "plain": "dnssec-failed.org is signed with ECDSAP256SHA256 (13). The resolver did not mark the answer as validated (it may not check DNSSEC). A large enough quantum computer could forge these signatures while the key is in use. Signatures protect answers as they arrive, so recorded DNS traffic is not at risk later. Every DNSSEC algorithm defined in an RFC is classical. IANA's registry (updated 2026-12-03) also lists two post-quantum ones, 18 (ML-DSA-44) and 19 (MTL-ML-DSA-44), assigned from Internet-Drafts. A validator that does not know a zone's algorithm treats the zone as unsigned.",
+          "fix": [
+            "Keep signing: it stops forgery today, and a signed zone can roll to a new algorithm without going unsigned.",
+            "Prefer 13 (ECDSAP256SHA256) or 15 (ED25519); small signatures leave room in responses for larger post-quantum ones later.",
+            "Find out whether your DNS host can do an algorithm rollover; that is how a zone would move to a post-quantum algorithm."
+          ]
+        }
+      ],
+      "verdict": "fail",
+      "checkedAt": "2026-12-08T01:37:18.41179Z"
+    }
+  ],
+  "verdict": "fail"
+}

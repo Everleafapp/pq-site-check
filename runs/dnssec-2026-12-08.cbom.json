@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:5112e79c-ae64-4087-9f41-8d1f254ee6be",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T01:37:18Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pq-site-check",
+          "version": "0.2.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/dnssec-ecdsap256sha256",
+      "name": "DNSSEC ECDSAP256SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pq-site-check:quantum",
+          "value": "classical"
+        }
+      ]
+    }
+  ]
+}
