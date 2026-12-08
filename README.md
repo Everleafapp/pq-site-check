@@ -1,13 +1,14 @@
 # pq-site-check
 
 Is your server ready for quantum computers? `pq-site-check` connects to TLS, SSH and (optionally) JWKS endpoints,
-reads what they offer, and says in plain language what is fine, what is not, and how to fix it. It writes text,
+looks up a domain's DNSSEC setup, reads what they offer, and says in plain language what is fine, what is not, and
+how to fix it. It writes text,
 JSON, a self-contained HTML page and a CycloneDX 1.6 cryptography bill of materials (CBOM).
 
 **Who it is for:** anyone running web servers, APIs, RPC nodes or SSH hosts who wants to know whether traffic
 recorded today could be decrypted by a quantum computer later ("harvest now, decrypt later"), and what to change.
 
-**Status: beta, not audited.** Version 0.1.0. Go standard library only, no other dependencies.
+**Status: beta, not audited.** Version 0.2.0. Go standard library only, no other dependencies.
 
 ## Quick start
 
@@ -15,7 +16,7 @@ Go 1.27 or later.
 
 ```sh
 go install github.com/Everleafapp/pq-site-check/cmd/pq-site-check@latest
-pq-site-check example.com ssh://example.com
+pq-site-check example.com ssh://example.com dnssec://example.com
 pq-site-check -hosts my-hosts.txt -json report.json -html report.html -cbom cbom.json
 ```
 
@@ -28,7 +29,7 @@ go run ./cmd/pq-site-check example.com
 ```
 
 Targets: `example.com` (TLS, port 443), `example.com:8443`, `ssh://example.com[:port]`,
-`jwks+https://example.com/.well-known/jwks.json`. A hosts file has one target per line; `#` starts a comment.
+`jwks+https://example.com/.well-known/jwks.json`, `dnssec://example.com` (the zone that holds the name). A hosts file has one target per line; `#` starts a comment.
 
 | Flag | Meaning |
 |---|---|
@@ -40,6 +41,7 @@ Targets: `example.com` (TLS, port 443), `example.com:8443`, `ssh://example.com[:
 | `-timeout D` | per connection (default 10s) |
 | `-parallel N` | targets checked at once (default 4) |
 | `-q` | no text report |
+| `-resolver HOST:PORT` | DNS resolver for `dnssec://` targets (default: first `nameserver` in /etc/resolv.conf) |
 
 ## What it checks
 
@@ -60,7 +62,23 @@ ML-KEM) is **info**; no hybrid at all is **warn**. Host key types are listed as 
 **JWKS (optional).** The key types an OpenID Connect provider or API publishes for token signing. Classical keys
 are **info**; ML-DSA or SLH-DSA keys (`kty` "AKP") are recognised as post-quantum.
 
-Not checked yet: DNSSEC, QUIC/HTTP/3, mail servers (STARTTLS), client-certificate setups.
+**DNSSEC.** A few DNS queries to a recursive resolver (UDP, TCP when the answer is truncated): the zone that holds
+the name, its DNSKEY set, the DS records its parent publishes (each digest recomputed from the keys), and the
+algorithms that sign the DNSKEY set. A zone with no DNSSEC is **warn**: its answers can be forged today, and a zone
+has to be signed before it can move to a post-quantum algorithm. Keys without a DS at the parent are **warn**; a DS
+that matches no key, a DS without keys, or a zone the resolver refuses as bogus are **fail**. Algorithms the IANA
+registry marks MUST NOT for signing (RSA/SHA-1, DSA, RSA/MD5, GOST 2001) are **warn**. A correctly signed zone
+with a classical algorithm is **info**: signatures protect answers as they arrive, so recorded DNS traffic is not at
+risk later, but a quantum computer could forge them while a key is in use.
+
+Every DNSSEC algorithm defined in an RFC is classical. IANA's DNSSEC algorithm registry (checked 2026-12-08, last
+updated 2026-12-03) also lists two post-quantum algorithms, 18 (ML-DSA-44) and 19 (MTL-ML-DSA-44), assigned from
+Internet-Drafts; this tool reports them as post-quantum (**good**), and adds an **info** when a zone uses only them,
+because validators that do not implement an algorithm treat the zone as unsigned. The resolver's AD bit is shown as
+"validated"; it only means something if that resolver validates (a resolver on a home router may not). If it answers
+SERVFAIL even with checking disabled, run again with a public validating resolver (`-resolver 9.9.9.9:53`).
+
+Not checked yet: QUIC/HTTP/3, mail servers (STARTTLS), client-certificate setups.
 
 Each finding has a level (good, info, warn, fail), a code (`tls.no-hybrid`), a plain-language explanation and fix
 steps. A target's verdict is its worst finding; the run's verdict is the worst target.
@@ -85,9 +103,10 @@ Checked on 2026-12-07:
 ```yaml
 - uses: Everleafapp/pq-site-check@main
   with:
-    targets: example.com ssh://example.com
+    targets: example.com ssh://example.com dnssec://example.com
     fail-on: warn          # none, warn or fail
     output-dir: pq-report  # report.json, report.html, report.txt, cbom.json
+    resolver: 9.9.9.9:53   # optional, for dnssec:// targets
 ```
 
 The text report goes to the job summary and the overall verdict to the `verdict` output. Pin a commit hash
@@ -113,6 +132,11 @@ of results; this repository publishes no results about named companies.
   X25519MLKEM768, and OpenSSH `sshd` with default and classical-only key exchange. Recorded run:
   [runs/](runs/) (OpenSSL 3.6.2 and OpenSSH 10.2p1, 4 of 4 expected findings; its CBOM validates against the
   CycloneDX 1.6 schema).
+- `go test ./check` also runs a fake DNS resolver on 127.0.0.1 with a signed zone, an unsigned one, keys without
+  DS, a DS for another key, a DS without keys, a bogus zone, RSA/SHA-1, ML-DSA-44 only, SERVFAIL, and a DNSKEY
+  answer truncated over UDP; the key tag and DS digest code is checked against the examples in RFC 4034 (5.4) and
+  RFC 4509 (2.3); `FuzzParseMsg` fuzzes the DNS parser. Recorded run against the documentation zone example.com and
+  the deliberately broken test zone dnssec-failed.org: [runs/](runs/).
 - Limitation: the "old" servers are current binaries with the hybrids switched off. Testing real old OpenSSL and
   OpenSSH builds needs containers, which this matrix does not use yet.
 
@@ -120,7 +144,7 @@ of results; this repository publishes no results about named companies.
 
 ```
 cmd/pq-site-check  command line
-check/             TLS, SSH, JWKS checks, findings, target parsing
+check/             TLS, SSH, JWKS and DNSSEC checks, a minimal DNS client, findings, target parsing
 cbom/              CycloneDX 1.6 CBOM
 report/            text and HTML reports, static page
 matrix/            known-answer matrix with real server binaries
