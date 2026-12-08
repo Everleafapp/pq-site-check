@@ -3,17 +3,18 @@ package check
 import "time"
 
 // Version of this tool.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // Report is one run over any number of targets.
 type Report struct {
-	Tool      string       `json:"tool"`
-	Version   string       `json:"version"`
-	CheckedAt time.Time    `json:"checkedAt"`
-	TLS       []TLSResult  `json:"tls,omitempty"`
-	SSH       []SSHResult  `json:"ssh,omitempty"`
-	JWKS      []JWKSResult `json:"jwks,omitempty"`
-	Verdict   Level        `json:"verdict"`
+	Tool      string         `json:"tool"`
+	Version   string         `json:"version"`
+	CheckedAt time.Time      `json:"checkedAt"`
+	TLS       []TLSResult    `json:"tls,omitempty"`
+	SSH       []SSHResult    `json:"ssh,omitempty"`
+	JWKS      []JWKSResult   `json:"jwks,omitempty"`
+	DNSSEC    []DNSSECResult `json:"dnssec,omitempty"`
+	Verdict   Level          `json:"verdict"`
 }
 
 // NewReport starts an empty report.
@@ -37,6 +38,9 @@ func (r *Report) Finish() {
 	}
 	for _, j := range r.JWKS {
 		up(j.Verdict)
+	}
+	for _, d := range r.DNSSEC {
+		up(d.Verdict)
 	}
 	r.Verdict = w
 }

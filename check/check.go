@@ -1,7 +1,9 @@
-// Package check runs read-only post-quantum readiness checks against TLS and SSH servers.
+// Package check runs read-only post-quantum readiness checks against TLS and SSH servers, JWKS documents and DNS
+// zones.
 //
-// Every check is a normal client connection: a TLS handshake (no HTTP request) or an SSH version exchange that stops
-// after the server's key-exchange offer. Nothing is logged in, sent or changed.
+// Every check is a normal client action: a TLS handshake (no HTTP request), an SSH version exchange that stops after
+// the server's key-exchange offer, a GET of a public key set, or a few DNS queries to a recursive resolver. Nothing
+// is logged in, sent or changed.
 package check
 
 import (

@@ -16,6 +16,8 @@ const (
 	KindTLS  Kind = "tls"
 	KindSSH  Kind = "ssh"
 	KindJWKS Kind = "jwks"
+	// KindDNSSEC checks the DNSSEC setup of the zone that holds Host.
+	KindDNSSEC Kind = "dnssec"
 )
 
 // Target is one thing to check.
@@ -30,11 +32,15 @@ func (t Target) String() string {
 	if t.Kind == KindJWKS {
 		return t.URL
 	}
+	if t.Kind == KindDNSSEC {
+		return "dnssec://" + t.Host
+	}
 	return string(t.Kind) + "://" + net.JoinHostPort(t.Host, t.Port)
 }
 
 // ParseTarget reads "host", "host:port", "https://host[:port]" (TLS, default port 443), "ssh://host[:port]" (SSH,
-// default 22) or "jwks+https://host/path" (a JWKS document fetched over HTTPS).
+// default 22), "jwks+https://host/path" (a JWKS document fetched over HTTPS) or "dnssec://name" (the DNSSEC setup of
+// the zone that holds name).
 func ParseTarget(s string) (Target, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -46,6 +52,16 @@ func ParseTarget(s string) (Target, error) {
 			return Target{}, fmt.Errorf("bad JWKS target %q (want jwks+https://host/path)", s)
 		}
 		return Target{Kind: KindJWKS, URL: rest}, nil
+	}
+	if rest, ok := strings.CutPrefix(s, "dnssec://"); ok {
+		name := strings.TrimSuffix(strings.TrimSuffix(rest, "/"), ".")
+		if name == "" || strings.ContainsAny(name, "/?#@ :") {
+			return Target{}, fmt.Errorf("bad DNSSEC target %q (want dnssec://example.com)", s)
+		}
+		if _, err := encodeName(name); err != nil {
+			return Target{}, err
+		}
+		return Target{Kind: KindDNSSEC, Host: strings.ToLower(name)}, nil
 	}
 	kind, port := KindTLS, "443"
 	switch {
