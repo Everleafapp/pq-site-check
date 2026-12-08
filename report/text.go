@@ -58,6 +58,14 @@ func Text(w io.Writer, r *check.Report) {
 		writeFindings(w, j.Findings)
 		fmt.Fprintln(w)
 	}
+	for _, d := range r.DNSSEC {
+		fmt.Fprintf(w, "%s  DNSSEC  %s\n", d.Target, tag(d.Verdict))
+		if d.Reachable {
+			fmt.Fprintf(w, "  zone %s via %s: %s\n", d.Zone, d.Resolver, dnssecFacts(d))
+		}
+		writeFindings(w, d.Findings)
+		fmt.Fprintln(w)
+	}
 	fmt.Fprintf(w, "overall: %s  (pq-site-check %s, %s)\n", tag(r.Verdict), r.Version, r.CheckedAt.Format("2006-01-02 15:04 UTC"))
 }
 
@@ -66,4 +74,24 @@ func orDash(s string) string {
 		return "-"
 	}
 	return s
+}
+
+func dnssecFacts(d check.DNSSECResult) string {
+	var keys []string
+	for _, k := range d.Keys {
+		s := fmt.Sprintf("%s %d %s", k.Role, k.KeyTag, k.Algorithm)
+		if k.Bits > 0 {
+			s += fmt.Sprintf(" %d bits", k.Bits)
+		}
+		keys = append(keys, s)
+	}
+	var ds []string
+	for _, x := range d.DS {
+		m := "no match"
+		if x.Matches {
+			m = "matches"
+		}
+		ds = append(ds, fmt.Sprintf("%d alg %d digest %d (%s)", x.KeyTag, x.Algorithm.Number, x.DigestType, m))
+	}
+	return fmt.Sprintf("keys [%s], DS [%s], signed %t, validated %t", strings.Join(keys, "; "), strings.Join(ds, "; "), d.Signed, d.Validated)
 }

@@ -214,6 +214,11 @@ func FromReport(r *check.Report) BOM {
 			b.algo(name, k.Quantum, "sig")
 		}
 	}
+	for _, d := range r.DNSSEC {
+		for _, k := range d.Keys {
+			b.algo("DNSSEC "+k.Algorithm.Mnemonic, k.Algorithm.Quantum, "sig")
+		}
+	}
 	sort.SliceStable(b.bom.Components, func(i, k int) bool {
 		return b.bom.Components[i].CryptoProperties.AssetType < b.bom.Components[k].CryptoProperties.AssetType
 	})

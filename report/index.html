@@ -92,6 +92,11 @@
       target("SSH", s.target, s.verdict, s.reachable ? s.banner + " · " + (s.kex || []).join(", ") : "", s.findings);
     });
     (r.jwks || []).forEach(function (j) { target("JWKS", j.url, j.verdict, "", j.findings); });
+    (r.dnssec || []).forEach(function (d) {
+      var facts = d.reachable ? ["zone " + d.zone, (d.keys || []).map(function (k) { return k.role + " " + k.algorithm.mnemonic; }).join(", ") || "no keys",
+        (d.ds || []).length + " DS", d.signed ? "signed" : "not signed"].join(" · ") : "";
+      target("DNSSEC", d.target, d.verdict, facts, d.findings);
+    });
   }
   var raw = document.getElementById("data").textContent.trim();
   var data = null;

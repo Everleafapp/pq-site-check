@@ -72,3 +72,20 @@ func TestCBOMShape(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCBOMDNSSEC(t *testing.T) {
+	r := check.NewReport()
+	r.DNSSEC = []check.DNSSECResult{{Target: "example.test", Keys: []check.DNSKEY{{Algorithm: check.LookupDNSSECAlgorithm(13)}, {Algorithm: check.LookupDNSSECAlgorithm(18)}}}}
+	b := FromReport(r)
+	got := map[string]string{}
+	for _, c := range b.Components {
+		for _, p := range c.Properties {
+			if p.Name == "pq-site-check:quantum" {
+				got[c.Name] = p.Value
+			}
+		}
+	}
+	if got["DNSSEC ECDSAP256SHA256"] != "classical" || got["DNSSEC MLDSA44"] != "post-quantum" {
+		t.Fatalf("%v", got)
+	}
+}
