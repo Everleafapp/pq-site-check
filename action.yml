@@ -1,12 +1,12 @@
 name: pq-site-check
-description: Check TLS, SSH and JWKS endpoints for post-quantum readiness (read-only) and write a report and a CycloneDX CBOM.
+description: Check TLS, SSH, JWKS and DNSSEC for post-quantum readiness (read-only) and write a report and a CycloneDX CBOM.
 author: Everleaf
 branding:
   icon: shield
   color: green
 inputs:
   targets:
-    description: Space- or newline-separated targets (example.com, example.com:8443, ssh://example.com, jwks+https://...).
+    description: Space- or newline-separated targets (example.com, example.com:8443, ssh://example.com, jwks+https://..., dnssec://example.com).
     required: false
     default: ""
   hosts-file:
@@ -21,6 +21,10 @@ inputs:
     description: Where to write report.json, report.html and cbom.json.
     required: false
     default: pq-site-check
+  resolver:
+    description: DNS resolver for dnssec:// targets, as host:port (default: the runner's /etc/resolv.conf).
+    required: false
+    default: ""
   timeout:
     description: Timeout per connection.
     required: false
@@ -44,6 +48,7 @@ runs:
         FAIL_ON: ${{ inputs.fail-on }}
         OUT: ${{ inputs.output-dir }}
         TIMEOUT: ${{ inputs.timeout }}
+        RESOLVER: ${{ inputs.resolver }}
       run: |
         set -euo pipefail
         mkdir -p "$OUT"
@@ -51,6 +56,7 @@ runs:
         (cd "$GITHUB_ACTION_PATH" && go build -trimpath -o "$bin" ./cmd/pq-site-check)
         args=(-timeout "$TIMEOUT" -json "$OUT/report.json" -html "$OUT/report.html" -cbom "$OUT/cbom.json" -fail-on "$FAIL_ON")
         if [ -n "$HOSTS_FILE" ]; then args+=(-hosts "$HOSTS_FILE"); fi
+        if [ -n "$RESOLVER" ]; then args+=(-resolver "$RESOLVER"); fi
         set +e
         # targets are split on whitespace on purpose; each one is validated by the tool
         # shellcheck disable=SC2086

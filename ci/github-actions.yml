@@ -17,6 +17,7 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
+      - run: go test ./check -run '^$' -fuzz FuzzParseMsg -fuzztime 30s
       - run: go build -trimpath ./cmd/pq-site-check
   matrix:
     # Real server binaries: OpenSSL 3.5+ s_server and OpenSSH sshd on 127.0.0.1 (see matrix/local.sh).
