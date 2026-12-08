@@ -27,6 +27,9 @@ func TestFlagsAndInput(t *testing.T) {
 	if run([]string{"ftp://x.example"}, &out, &errb) != 2 {
 		t.Fatal("bad target accepted")
 	}
+	if run([]string{"dnssec://bad/name"}, &out, &errb) != 2 {
+		t.Fatal("bad DNSSEC target accepted")
+	}
 	dir := t.TempDir()
 	bad := filepath.Join(dir, "hosts.txt")
 	os.WriteFile(bad, []byte("a.example\nnot a host\n"), 0o600)
@@ -84,5 +87,20 @@ func TestEndToEndOutputsAndExitCodes(t *testing.T) {
 	out.Reset()
 	if run([]string{"-json", "-", target}, &out, &errb) != 0 || !json.Valid(out.Bytes()) {
 		t.Fatal("-json - should print only JSON")
+	}
+}
+
+func TestDNSSECTargetUsesResolverFlag(t *testing.T) {
+	// a UDP port with nothing behind it: the check must ask this resolver, fail, and say so
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := pc.LocalAddr().String()
+	pc.Close()
+	var out, errb bytes.Buffer
+	code := run([]string{"-resolver", addr, "-timeout", "300ms", "-fail-on", "fail", "dnssec://example.test"}, &out, &errb)
+	if code != 1 || !strings.Contains(out.String(), "example.test  DNSSEC  [FAIL]") || !strings.Contains(out.String(), addr) {
+		t.Fatalf("code %d\n%s%s", code, out.String(), errb.String())
 	}
 }

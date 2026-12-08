@@ -1,5 +1,6 @@
-// Command pq-site-check checks TLS, SSH and JWKS endpoints for post-quantum readiness and explains the result in
-// plain language. Every check is read-only: a handshake, a key-exchange offer or a GET of a public key set.
+// Command pq-site-check checks TLS, SSH and JWKS endpoints and DNSSEC zones for post-quantum readiness and explains
+// the result in plain language. Every check is read-only: a handshake, a key-exchange offer, a GET of a public key
+// set or a few DNS queries.
 package main
 
 import (
@@ -17,7 +18,7 @@ import (
 	"github.com/Everleafapp/pq-site-check/report"
 )
 
-const usage = `pq-site-check: post-quantum readiness of TLS, SSH and JWKS endpoints (read-only)
+const usage = `pq-site-check: post-quantum readiness of TLS, SSH, JWKS and DNSSEC (read-only)
 
 Usage:
   pq-site-check [flags] target...
@@ -27,6 +28,7 @@ Targets:
   example.com:8443        TLS on another port
   ssh://example.com[:22]  SSH key exchange offer
   jwks+https://example.com/.well-known/jwks.json
+  dnssec://example.com    DNSSEC of the zone (asks the -resolver)
 
 Flags:
 `
@@ -47,6 +49,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	quiet := fs.Bool("q", false, "no text report")
 	parallel := fs.Int("parallel", 4, "targets checked at once")
 	version := fs.Bool("version", false, "print the version")
+	resolver := fs.String("resolver", "", "DNS resolver for dnssec:// targets, host:port (default: first nameserver in /etc/resolv.conf)")
 	fs.Usage = func() { fmt.Fprint(stderr, usage); fs.PrintDefaults() }
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -88,7 +91,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	rep := Run(context.Background(), targets, *timeout, *parallel)
+	rep := Run(context.Background(), targets, Config{Timeout: *timeout, Parallel: *parallel, Resolver: *resolver})
 
 	if !*quiet && *jsonOut != "-" {
 		report.Text(stdout, rep)
@@ -137,8 +140,16 @@ func write(path string, stdout io.Writer, fn func(io.Writer) error) error {
 	return f.Close()
 }
 
-// Run checks every target, at most `parallel` at a time, and keeps the input order in the report.
-func Run(ctx context.Context, targets []check.Target, timeout time.Duration, parallel int) *check.Report {
+// Config holds the settings shared by every target of a run.
+type Config struct {
+	Timeout  time.Duration
+	Parallel int
+	Resolver string // for dnssec:// targets
+}
+
+// Run checks every target, at most cfg.Parallel at a time, and keeps the input order in the report.
+func Run(ctx context.Context, targets []check.Target, cfg Config) *check.Report {
+	timeout, parallel := cfg.Timeout, cfg.Parallel
 	if parallel < 1 {
 		parallel = 1
 	}
@@ -147,6 +158,7 @@ func Run(ctx context.Context, targets []check.Target, timeout time.Duration, par
 		tls  *check.TLSResult
 		ssh  *check.SSHResult
 		jwks *check.JWKSResult
+		dns  *check.DNSSECResult
 	}
 	res := make([]slot, len(targets))
 	sem := make(chan struct{}, parallel)
@@ -168,6 +180,9 @@ func Run(ctx context.Context, targets []check.Target, timeout time.Duration, par
 			case check.KindJWKS:
 				r := check.CheckJWKS(ctx, t.URL, nil, timeout)
 				res[i].jwks = &r
+			case check.KindDNSSEC:
+				r := check.CheckDNSSEC(ctx, t.Host, check.DNSSECOptions{Options: opt, Resolver: cfg.Resolver})
+				res[i].dns = &r
 			}
 		}()
 	}
@@ -180,6 +195,8 @@ func Run(ctx context.Context, targets []check.Target, timeout time.Duration, par
 			rep.SSH = append(rep.SSH, *s.ssh)
 		case s.jwks != nil:
 			rep.JWKS = append(rep.JWKS, *s.jwks)
+		case s.dns != nil:
+			rep.DNSSEC = append(rep.DNSSEC, *s.dns)
 		}
 	}
 	rep.Finish()
